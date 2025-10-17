@@ -1,0 +1,88 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Выставки - Музейный учет{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>Выставки</h1>
+        </div>
+        {% if perms.main.add_exhibition %}
+        <div class="col-auto">
+            <a href="{% url 'exhibition_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Добавить выставку
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Активные выставки -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Текущие выставки</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for exhibition in active %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ exhibition.title }}</h5>
+                            <p class="card-text">{{ exhibition.description|truncatewords:30 }}</p>
+                            <dl class="row">
+                                <dt class="col-sm-4">Место:</dt>
+                                <dd class="col-sm-8">{{ exhibition.place }}</dd>
+                                <dt class="col-sm-4">Период:</dt>
+                                <dd class="col-sm-8">{{ exhibition.start_date }} - {{ exhibition.end_date }}</dd>
+                            </dl>
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted">Экспонатов: {{ exhibition.exhibits.count }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col">
+                    <p class="text-muted">Нет активных выставок</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Прошедшие выставки -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Прошедшие выставки</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for exhibition in past %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ exhibition.title }}</h5>
+                            <p class="card-text">{{ exhibition.description|truncatewords:30 }}</p>
+                            <dl class="row">
+                                <dt class="col-sm-4">Место:</dt>
+                                <dd class="col-sm-8">{{ exhibition.place }}</dd>
+                                <dt class="col-sm-4">Период:</dt>
+                                <dd class="col-sm-8">{{ exhibition.start_date }} - {{ exhibition.end_date }}</dd>
+                            </dl>
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted">Экспонатов: {{ exhibition.exhibits.count }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col">
+                    <p class="text-muted">Нет прошедших выставок</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

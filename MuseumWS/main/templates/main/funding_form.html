@@ -1,0 +1,113 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}
+    Новая запись о финансировании - Музейный учет
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'funding_list' %}">Финансирование</a></li>
+                    <li class="breadcrumb-item active">Новая запись</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Новая запись о финансировании</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="text-danger">*</span>
+                                    {% endif %}
+                                </label>
+                                
+                                {% if field.name == 'date' %}
+                                    <input type="date" 
+                                           name="{{ field.name }}"
+                                           id="{{ field.id_for_label }}"
+                                           value="{{ field.value|default:'' }}"
+                                           class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                           {% if field.field.required %}required{% endif %}>
+                                {% elif field.name == 'amount' %}
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               name="{{ field.name }}"
+                                               id="{{ field.id_for_label }}"
+                                               value="{{ field.value|default:'' }}"
+                                               class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                               step="0.01"
+                                               min="0"
+                                               {% if field.field.required %}required{% endif %}>
+                                        <span class="input-group-text">₽</span>
+                                    </div>
+                                {% else %}
+                                    <input type="text" 
+                                           name="{{ field.name }}"
+                                           id="{{ field.id_for_label }}"
+                                           value="{{ field.value|default:'' }}"
+                                           class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                           {% if field.field.required %}required{% endif %}>
+                                {% endif %}
+                                
+                                {% if field.help_text %}
+                                    <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+                                
+                                {% if field.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'funding_list' %}" class="btn btn-secondary me-md-2">Отмена</a>
+                            <button type="submit" class="btn btn-primary">
+                                Добавить запись
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Валидация формы на стороне клиента
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+</script>
+{% endblock %}
+
+{% endblock %} 

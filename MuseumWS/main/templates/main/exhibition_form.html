@@ -1,0 +1,191 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}
+        Редактирование выставки - {{ form.instance.title }}
+    {% else %}
+        Новая выставка
+    {% endif %}
+    - Музейный учет
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'exhibition_list' %}">Выставки</a></li>
+                    <li class="breadcrumb-item active">
+                        {% if form.instance.pk %}
+                            Редактирование
+                        {% else %}
+                            Новая выставка
+                        {% endif %}
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        {% if form.instance.pk %}
+                            Редактирование выставки
+                        {% else %}
+                            Новая выставка
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="text-danger">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {% if field.name == 'exhibits' %}
+                                    <select name="{{ field.name }}" id="{{ field.id_for_label }}" 
+                                            class="form-select select2-multiple {% if field.errors %}is-invalid{% endif %}"
+                                            multiple="multiple">
+                                        <option></option>
+                                        {% for choice in field.field.queryset %}
+                                            <option value="{{ choice.id }}" 
+                                                    {% if choice.id|stringformat:"i" in field.value|default:'' %}selected{% endif %}>
+                                                {{ choice.title }} ({{ choice.get_status_display }} - {{ choice.current_location }})
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                {% elif field.field.widget.input_type == 'select' %}
+                                    <select name="{{ field.name }}" id="{{ field.id_for_label }}" 
+                                            class="form-select {% if field.errors %}is-invalid{% endif %}">
+                                        {% for choice in field.field.choices %}
+                                            <option value="{{ choice.0 }}" 
+                                                    {% if field.value == choice.0|stringformat:"s" %}selected{% endif %}>
+                                                {{ choice.1 }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                {% elif field.field.widget.input_type == 'textarea' %}
+                                    <textarea name="{{ field.name }}" id="{{ field.id_for_label }}" 
+                                             class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                             rows="3">{{ field.value|default:'' }}</textarea>
+                                {% else %}
+                                    <input type="{{ field.field.widget.input_type }}" 
+                                           name="{{ field.name }}"
+                                           id="{{ field.id_for_label }}"
+                                           value="{{ field.value|default:'' }}"
+                                           class="form-control {% if field.errors %}is-invalid{% endif %}"
+                                           {% if field.field.required %}required{% endif %}>
+                                {% endif %}
+
+                                {% if field.help_text %}
+                                    <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+
+                                {% if field.errors %}
+                                    <div class="invalid-feedback">
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'exhibition_list' %}" class="btn btn-secondary me-md-2">Отмена</a>
+                            <button type="submit" class="btn btn-primary">
+                                {% if form.instance.pk %}
+                                    Сохранить изменения
+                                {% else %}
+                                    Создать выставку
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #ced4da;
+    min-height: 38px;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin: 4px;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    color: #dc3545;
+    margin-right: 5px;
+    font-weight: bold;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+    color: #bb2d3b;
+}
+
+.select2-dropdown {
+    border-color: #ced4da;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #0d6efd;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Инициализация Select2 для выбора экспонатов
+    $('.select2-multiple').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Выберите экспонаты',
+        allowClear: true,
+        closeOnSelect: false,
+        language: {
+            noResults: function() {
+                return 'Экспонаты не найдены';
+            }
+        }
+    });
+
+    // Валидация формы
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+    })()
+});
+</script>
+{% endblock %} 

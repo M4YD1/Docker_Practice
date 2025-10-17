@@ -1,0 +1,113 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Главная - Музейный учет{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-4">Добро пожаловать в систему музейного учета</h1>
+            <p class="lead">Система предназначена для управления музейными фондами, экспонатами и выставками.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Текущие выставки</h5>
+                </div>
+                <div class="card-body">
+                    {% if exhibitions %}
+                        <div class="list-group">
+                            {% for exhibition in exhibitions %}
+                                <a href="#" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h5 class="mb-1">{{ exhibition.title }}</h5>
+                                        <small>До {{ exhibition.end_date }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ exhibition.description|truncatewords:20 }}</p>
+                                    <small>{{ exhibition.location }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Нет активных выставок</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            {% if user.is_authenticated %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Быстрые действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if user.is_authenticated %}
+                            {% if user.is_superuser or 'Администраторы' in user.groups.all|stringformat:'s' or 'Хранители' in user.groups.all|stringformat:'s' %}
+                                <a href="{% url 'exhibit_create' %}" class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Добавить экспонат
+                                </a>
+                            {% endif %}
+                            
+                            {% if user.is_superuser or 'Администраторы' in user.groups.all|stringformat:'s' %}
+                                <a href="{% url 'exhibition_create' %}" class="btn btn-success">
+                                    <i class="fas fa-calendar-plus me-2"></i>Создать выставку
+                                </a>
+                            {% endif %}
+                            
+                            {% if user.is_superuser or 'Администраторы' in user.groups.all|stringformat:'s' or 'Реставраторы' in user.groups.all|stringformat:'s' %}
+                                <a href="{% url 'restoration_create' %}" class="btn btn-info">
+                                    <i class="fas fa-tools me-2"></i>Зарегистрировать реставрацию
+                                </a>
+                            {% endif %}
+                            
+                            {% if user.is_superuser or 'Администраторы' in user.groups.all|stringformat:'s' or 'Хранители' in user.groups.all|stringformat:'s' %}
+                                <a href="{% url 'movement_create' %}" class="btn btn-warning">
+                                    <i class="fas fa-exchange-alt me-2"></i>Переместить экспонат
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if user.is_authenticated and user.is_superuser or 'Администраторы' in user.groups.all|stringformat:'s' %}
+    <div class="row">
+        <div class="col">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Статистика</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col">
+                            <h3>{{ exhibits_count }}</h3>
+                            <p class="text-muted">Экспонатов</p>
+                        </div>
+                        <div class="col">
+                            <h3>{{ funds_count }}</h3>
+                            <p class="text-muted">Фондов</p>
+                        </div>
+                        <div class="col">
+                            <h3>{{ exhibitions_count }}</h3>
+                            <p class="text-muted">Выставок</p>
+                        </div>
+                        <div class="col">
+                            <h3>{{ employees_count }}</h3>
+                            <p class="text-muted">Сотрудников</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+[
+    {
+        "model": "main.category",
+        "pk": 1,
+        "fields": {
+            "name": "Живопись",
+            "description": "Картины и другие произведения живописи"
+        }
+    },
+    {
+        "model": "main.category",
+        "pk": 2,
+        "fields": {
+            "name": "Скульптура",
+            "description": "Скульптурные произведения"
+        }
+    },
+    {
+        "model": "main.category",
+        "pk": 3,
+        "fields": {
+            "name": "Декоративно-прикладное искусство",
+            "description": "Предметы декоративно-прикладного искусства"
+        }
+    },
+    {
+        "model": "main.location",
+        "pk": 1,
+        "fields": {
+            "name": "Основное хранилище",
+            "description": "Главное хранилище музея",
+            "capacity": 1000
+        }
+    },
+    {
+        "model": "main.location",
+        "pk": 2,
+        "fields": {
+            "name": "Выставочный зал №1",
+            "description": "Основной выставочный зал",
+            "capacity": 200
+        }
+    },
+    {
+        "model": "main.location",
+        "pk": 3,
+        "fields": {
+            "name": "Реставрационная мастерская",
+            "description": "Помещение для реставрации экспонатов",
+            "capacity": 50
+        }
+    }
+] 

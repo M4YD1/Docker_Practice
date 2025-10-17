@@ -1,0 +1,26 @@
+[
+    {
+        "model": "auth.group",
+        "fields": {
+            "name": "Администраторы"
+        }
+    },
+    {
+        "model": "auth.group",
+        "fields": {
+            "name": "Хранители"
+        }
+    },
+    {
+        "model": "auth.group",
+        "fields": {
+            "name": "Реставраторы"
+        }
+    },
+    {
+        "model": "auth.group",
+        "fields": {
+            "name": "Экскурсоводы"
+        }
+    }
+]

@@ -1,0 +1,27 @@
+{% extends 'main/layout.html' %}
+
+{% block title %}Подтверждение удаления - Музейный учет{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Подтверждение удаления</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-4">Вы действительно хотите удалить {{ object_name }} "{{ object }}"?</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url back_url object.pk %}" class="btn btn-secondary me-md-2">Отмена</a>
+                            <button type="submit" class="btn btn-danger">Удалить</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

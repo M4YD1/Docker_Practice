@@ -1,0 +1,26 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_HOST=db
+      - DATABASE_NAME=museum_db
+      - DATABASE_USER=postgres
+      - DATABASE_PASSWORD=maydie228
+
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=museum_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=maydie228
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:

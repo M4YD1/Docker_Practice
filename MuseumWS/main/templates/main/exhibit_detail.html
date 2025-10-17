@@ -1,0 +1,146 @@
+{% extends 'main/layout.html' %}
+{% load custom_filters %}
+
+{% block title %}{{ exhibit.title }} - Музейный учет{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>{{ exhibit.title }}</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'exhibit_list' %}">Экспонаты</a></li>
+                    <li class="breadcrumb-item active">{{ exhibit.title }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Основная информация</h5>
+                    <table class="table">
+                        <tr>
+                            <th style="width: 200px;">Название:</th>
+                            <td>{{ exhibit.title }}</td>
+                        </tr>
+                        <tr>
+                            <th>Автор:</th>
+                            <td>{{ exhibit.author }}</td>
+                        </tr>
+                        <tr>
+                            <th>Дата создания:</th>
+                            <td>{{ exhibit.creation_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Материал:</th>
+                            <td>{{ exhibit.material }}</td>
+                        </tr>
+                        <tr>
+                            <th>Размеры:</th>
+                            <td>{{ exhibit.size }}</td>
+                        </tr>
+                        <tr>
+                            <th>Категория:</th>
+                            <td>{{ exhibit.get_category_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Текущее местоположение:</th>
+                            <td>{{ exhibit.current_location }}</td>
+                        </tr>
+                        <tr>
+                            <th>Фонд:</th>
+                            <td><a href="{% url 'fund_detail' exhibit.fund.id %}">{{ exhibit.fund.name }}</a></td>
+                        </tr>
+                        <tr>
+                            <th>Статус:</th>
+                            <td>
+                                <span class="badge {% if exhibit.status == 'storage' %}bg-success{% elif exhibit.status == 'exhibition' %}bg-primary{% elif exhibit.status == 'restoration' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                    {{ exhibit.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            {% if exhibit.description %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Описание</h5>
+                    <p class="card-text">{{ exhibit.description }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Действия</h5>
+                    <div class="d-grid gap-2">
+                        {% if perms.main.add_restoration and request.user.groups.all.0.name in 'Администраторы,Реставраторы'|split:',' %}
+                        <a href="{% url 'restoration_create' %}" class="btn btn-warning">
+                            <i class="fas fa-tools me-2"></i>Отправить на реставрацию
+                        </a>
+                        {% endif %}
+                        {% if perms.main.add_movement and request.user.groups.all.0.name != 'Экскурсоводы' %}
+                        <a href="{% url 'movement_create' %}" class="btn btn-info">
+                            <i class="fas fa-exchange-alt me-2"></i>Переместить
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if exhibit.restoration_set.exists %}
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">История реставраций</h5>
+                    <div class="list-group list-group-flush">
+                        {% for restoration in exhibit.restoration_set.all %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ restoration.restorer.name }}</h6>
+                                <div>
+                                    <small class="me-3">{{ restoration.start_date|date:"d.m.Y" }}</small>
+                                    {% if perms.main.delete_restoration %}
+                                    <a href="{% url 'restoration_delete' restoration.id %}" class="text-danger" title="Удалить запись">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <p class="mb-1">{{ restoration.description }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if exhibit.movement_set.exists %}
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">История перемещений</h5>
+                    <div class="list-group list-group-flush">
+                        {% for movement in exhibit.movement_set.all %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ movement.from_location }} → {{ movement.to_location }}</h6>
+                                <small>{{ movement.date|date:"d.m.Y" }}</small>
+                            </div>
+                            <p class="mb-1">{{ movement.reason }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 
